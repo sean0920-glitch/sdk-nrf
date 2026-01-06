@@ -116,6 +116,7 @@ static void scanned_cb(struct bt_le_ext_adv *adv,
 		return;
 	}
 	printk("Scanned %d times\n", count);
+  count = 0;
 	/* Keep callback minimal - printk can block and slow down event processing */
 	/* Cancel the delayed work and switch immediately */
 	k_work_cancel_delayable(&m_adv_switch_work);
@@ -398,6 +399,24 @@ static void adv_start(void)
 	//k_work_reschedule_for_queue(&adv_switch_workq, &m_adv_switch_work, K_SECONDS(5));
 }
 
+static void adv_stop(void)
+{
+	int err;
+	printk("Stop and Delete advertising\n");
+
+	err = bt_le_ext_adv_stop(m_ext_adv);
+	if (err) {
+		printk("Ext adv stop failed (err %d)\n", err);
+		return;
+	}
+
+	err = bt_le_ext_adv_delete(m_ext_adv);
+	if (err) {
+		printk("Ext adv delete failed (err %d)\n", err);
+		return;
+	}
+}
+
 static void scan_start(void)
 {
 	int err;
@@ -409,6 +428,18 @@ static void scan_start(void)
 	}
 
 	printk("Scanning successfully started\n");
+}
+
+static void scan_stop(void)
+{
+  int err;
+  printk("Stop ext scan");
+
+  err = bt_scan_stop();
+	if (err) {
+		printk("Stopping scanning failed (err %d)\n", err);
+		return;
+	}
 }
 
 static void connected(struct bt_conn *conn, uint8_t err)
@@ -518,7 +549,31 @@ static void disconnected(struct bt_conn *conn, uint8_t reason)
 		printk("All connections lost, resetting\n");
 #if !defined(CONFIG_SOC_SERIES_BSIM_NRFXX)
 		__NVIC_SystemReset();
-#endif
+#else
+    static bool first_time = true;
+
+    if (first_time) {
+      adv_stop();
+      scan_stop();
+      first_time = false;
+    }
+
+    printk("ReStart for scanning and advertising\n");
+    if (is_central) {
+      printk("Central. Starting scanning\n");
+      if (!first_time) {
+        scan_stop();
+      }
+      scan_start();
+    }
+    else {
+      printk("Peripheral. Starting advertising\n");
+      if (!first_time) {
+        adv_stop();
+      }
+      adv_start();
+    }
+#endif /* defined(CONFIG_SOC_SERIES_BSIM_NRFXX) */
 	}
 }
 
@@ -730,10 +785,16 @@ void security_changed(struct bt_conn *conn, bt_security_t level, enum bt_securit
 }
 #endif /* CONFIG_BT_SMP */
 
+static void recycled_cb(void)
+{
+	printk("Connection object available from previous conn. Disconnect is complete!\n");
+}
+
 BT_CONN_CB_DEFINE(conn_callbacks) = {
 	.connected = connected,
 	.disconnected = disconnected,
 	.le_param_updated = le_param_updated,
+  .recycled = recycled_cb,
 #if defined(CONFIG_BT_SMP)
 	.security_changed = security_changed,
 #endif /* CONFIG_BT_SMP */
