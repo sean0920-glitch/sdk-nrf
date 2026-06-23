@@ -13,3 +13,16 @@ config PSA_NEED_NRF_RNG_ENTROPY_DRIVER
 	depends on HAS_HW_NRF_RNG
 	depends on (!PSA_USE_CC3XX_CTR_DRBG_DRIVER && !PSA_USE_CC3XX_HMAC_DRBG_DRIVER) && \
 		   (PSA_USE_CTR_DRBG_DRIVER || PSA_USE_HMAC_DRBG_DRIVER)
+
+config PSA_NEED_ZEPHYR_CHOSEN_ENTROPY_DRIVER
+	bool
+	default y
+	depends on ENTROPY_GENERATOR
+	select PSA_ACCEL_GET_ENTROPY
+	depends on SOC_SERIES_NRF55
+	depends on (!PSA_USE_CC3XX_CTR_DRBG_DRIVER && !PSA_USE_CC3XX_HMAC_DRBG_DRIVER) && \
+		   (PSA_USE_CTR_DRBG_DRIVER || PSA_USE_HMAC_DRBG_DRIVER)
+	help
+	  Route PSA entropy collection through the Zephyr chosen entropy device.
+	  Used on nRF55 enga bringup where CRACEN/HW RNG is unavailable and
+	  zephyr,entropy points at the sim_entropy helper.

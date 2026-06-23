@@ -11,3 +11,10 @@ if(PSA_NEED_NRF_RNG_ENTROPY_DRIVER)
       nrf_rng_entropy.c
   )
 endif()
+
+if(PSA_NEED_ZEPHYR_CHOSEN_ENTROPY_DRIVER)
+  target_sources(psa_core
+    PRIVATE
+      zephyr_chosen_entropy.c
+  )
+endif()

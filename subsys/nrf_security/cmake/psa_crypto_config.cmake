@@ -517,6 +517,7 @@ kconfig_check_and_set_base_to_one(PSA_NEED_OBERON_XOF_DRIVER)
 
 # Convert NRF_RNG driver configuration
 kconfig_check_and_set_base_to_one(PSA_NEED_NRF_RNG_ENTROPY_DRIVER)
+kconfig_check_and_set_base_to_one(PSA_NEED_ZEPHYR_CHOSEN_ENTROPY_DRIVER)
 kconfig_check_and_set_base_to_one(PSA_NEED_CRACEN_TRNG_DRIVER)
 
 # Nordic specific

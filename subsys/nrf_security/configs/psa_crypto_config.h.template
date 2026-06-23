@@ -290,6 +290,7 @@
 #cmakedefine PSA_NEED_OBERON_EDDSA_VERIFY                                           @PSA_NEED_OBERON_EDDSA_VERIFY@
 
 #cmakedefine PSA_NEED_NRF_RNG_ENTROPY_DRIVER                    @PSA_NEED_NRF_RNG_ENTROPY_DRIVER@
+#cmakedefine PSA_NEED_ZEPHYR_CHOSEN_ENTROPY_DRIVER              @PSA_NEED_ZEPHYR_CHOSEN_ENTROPY_DRIVER@
 #cmakedefine PSA_NEED_CRACEN_TRNG_DRIVER                        @PSA_NEED_CRACEN_TRNG_DRIVER@
 
 /*

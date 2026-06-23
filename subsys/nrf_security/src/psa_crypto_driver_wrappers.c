@@ -127,6 +127,10 @@
 #include <psa/nrf_rng_entropy.h>
 #endif
 
+#if defined(PSA_NEED_ZEPHYR_CHOSEN_ENTROPY_DRIVER)
+#include <psa/zephyr_chosen_entropy.h>
+#endif
+
 #if defined(PSA_CRYPTO_DRIVER_IRONSIDE)
 #include "ironside_psa.h"
 #endif
@@ -3281,6 +3285,8 @@ psa_status_t psa_driver_wrapper_get_entropy(uint32_t flags, size_t *estimate_bit
 	return cracen_trng_get_entropy(flags, estimate_bits, output, output_size);
 #elif defined(PSA_NEED_NRF_RNG_ENTROPY_DRIVER)
 	return nrf_rng_get_entropy(flags, estimate_bits, output, output_size);
+#elif defined(PSA_NEED_ZEPHYR_CHOSEN_ENTROPY_DRIVER)
+	return zephyr_chosen_get_entropy(flags, estimate_bits, output, output_size);
 #endif
 
 	(void)flags;
