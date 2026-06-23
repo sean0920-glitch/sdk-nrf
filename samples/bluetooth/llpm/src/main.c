@@ -5,6 +5,7 @@
  */
 
 #include <zephyr/console/console.h>
+#include <zephyr/init.h>
 #include <string.h>
 #include <zephyr/sys/printk.h>
 #include <zephyr/types.h>
@@ -20,6 +21,11 @@
 #include <bluetooth/scan.h>
 #include <bluetooth/gatt_dm.h>
 #include <bluetooth/hci_vs_sdc.h>
+
+#if defined(CONFIG_SOC_SERIES_NRF55) && !defined(CONFIG_SOC_SERIES_BSIM_NRFXX) && \
+	!defined(CONFIG_FPGA)
+#include <mpsl_clock.h>
+#endif
 
 #define DEVICE_NAME	CONFIG_BT_DEVICE_NAME
 #define DEVICE_NAME_LEN (sizeof(DEVICE_NAME) - 1)
@@ -51,6 +57,31 @@ static struct {
 	uint32_t latency;
 	uint32_t crc_mismatches;
 } llpm_latency;
+
+#if defined(CONFIG_SOC_SERIES_NRF55) && !defined(CONFIG_SOC_SERIES_BSIM_NRFXX) && \
+	!defined(CONFIG_FPGA)
+static int llpm_hfclk_sys_init(void)
+{
+	int32_t ret;
+	uint32_t is_running;
+
+	ret = mpsl_clock_hfclk_src_request(MPSL_CLOCK_HF_SRC_XO, NULL);
+	if (ret != 0) {
+		return ret;
+	}
+
+	do {
+		ret = mpsl_clock_hfclk_src_is_running(MPSL_CLOCK_HF_SRC_XO, &is_running);
+		if (ret != 0) {
+			return ret;
+		}
+	} while (is_running == 0);
+
+	return 0;
+}
+
+SYS_INIT(llpm_hfclk_sys_init, PRE_KERNEL_2, 0);
+#endif
 
 void scan_filter_match(struct bt_scan_device_info *device_info,
 		       struct bt_scan_filter_match *filter_match,
